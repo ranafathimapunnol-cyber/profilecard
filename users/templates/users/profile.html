@@ -1,0 +1,628 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>{{ request.user.username }} • Profile</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+        <style>
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            .fade-in {
+                animation: fadeIn 0.5s ease-out;
+            }
+            .modal-show {
+                display: flex !important;
+                animation: fadeIn 0.3s ease-out;
+            }
+        </style>
+    </head>
+    <body class="bg-gray-100 min-h-screen flex items-center justify-center p-4 font-sans antialiased">
+        <!-- Main Profile Container -->
+        <div class="max-w-4xl w-full bg-white rounded-3xl shadow-2xl fade-in">
+            <!-- Profile Header with Cover -->
+            <div class="relative">
+                <!-- Cover Photo - You can replace with your own image -->
+                <div
+                    class="h-48 bg-cover bg-center rounded-t-3xl"
+                    style="
+                        background-image: url('https://images.pexels.com/photos/19670/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');
+                    "></div>
+
+                <!-- Profile Picture Section -->
+                <!-- Profile Picture Section -->
+                <div class="absolute -bottom-16 left-8 flex items-end gap-6">
+                    <div class="relative group">
+                        <img
+                            src="{% static 'images/post.jpg' %}"
+                            alt="Profile"
+                            class="w-32 h-32 rounded-2xl border-4 border-white shadow-xl object-cover"
+                            id="profileImage"
+                            onerror="this.src='https://ui-avatars.com/api/?name={{ request.user.username }}&size=120&background=000000&color=fff&bold=true'" />
+                        <button
+                            onclick="openPhotoModal()"
+                            class="absolute bottom-2 right-2 bg-gray-900 text-white p-2.5 rounded-full hover:bg-black transition-all duration-300 shadow-lg opacity-0 group-hover:opacity-100">
+                            <i class="fas fa-camera text-sm"></i>
+                        </button>
+                    </div>
+
+                    <!-- Username and basic info -->
+                    <div class="mb-2">
+                        <h1 class="text-3xl font-bold text-black drop-shadow-lg">{{ request.user.username }}</h1>
+                        <p class="text-gray-400 flex items-center gap-2">
+                            <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                            Active now
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Content -->
+            <div class="pt-20 pb-8 px-8">
+                <!-- Profile Stats -->
+                <div class="flex justify-end gap-8 mb-8">
+                    <div class="text-center">
+                        <span class="text-2xl font-bold text-gray-900">{{ posts_count|default:"248" }}</span>
+                        <p class="text-sm text-gray-500">posts</p>
+                    </div>
+                    <div class="text-center">
+                        <span class="text-2xl font-bold text-gray-900">{{ followers_count|default:"1.2k" }}</span>
+                        <p class="text-sm text-gray-500">followers</p>
+                    </div>
+                    <div class="text-center">
+                        <span class="text-2xl font-bold text-gray-900">{{ following_count|default:"568" }}</span>
+                        <p class="text-sm text-gray-500">following</p>
+                    </div>
+                </div>
+
+                <!-- Bio Section with Edit -->
+                <div class="mb-8 bg-gray-50 rounded-2xl p-6 border border-gray-100">
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="font-semibold text-gray-900 flex items-center gap-2">
+                            <i class="fas fa-info-circle text-gray-600"></i>
+                            Bio
+                        </h3>
+                        <button onclick="openEditModal('bio')" class="text-gray-400 hover:text-gray-900 transition-colors">
+                            <i class="fas fa-pen"></i>
+                        </button>
+                    </div>
+                    <p class="text-gray-700 leading-relaxed" id="bioDisplay">
+                        {% if request.user.profile.bio %} {{ request.user.profile.bio }} {% else %} Passionate about
+                        photography and design. 📸 {% endif %}
+                    </p>
+                </div>
+
+                <!-- Contact Info Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    <!-- Email -->
+                    <div class="bg-gray-50 rounded-xl p-4 border border-gray-100 hover:border-gray-300 transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-gray-900 rounded-xl flex items-center justify-center text-white">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-xs text-gray-500">Email</p>
+                                <p class="text-gray-800 font-medium break-all" id="emailDisplay">
+                                    {{ request.user.email|default:"email@example.com" }}
+                                </p>
+                            </div>
+                            <button onclick="openEditModal('email')" class="text-gray-300 hover:text-gray-900">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="bg-gray-50 rounded-xl p-4 border border-gray-100 hover:border-gray-300 transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-gray-900 rounded-xl flex items-center justify-center text-white">
+                                <i class="fas fa-phone-alt"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-xs text-gray-500">Phone</p>
+                                <p class="text-gray-800 font-medium" id="phoneDisplay">
+                                    {{ request.user.profile.phone|default:"+1 234 567 8900" }}
+                                </p>
+                            </div>
+                            <button onclick="openEditModal('phone')" class="text-gray-300 hover:text-gray-900">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="bg-gray-50 rounded-xl p-4 border border-gray-100 hover:border-gray-300 transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-gray-900 rounded-xl flex items-center justify-center text-white">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-xs text-gray-500">Location</p>
+                                <p class="text-gray-800 font-medium" id="locationDisplay">
+                                    {{ request.user.profile.location|default:"New York, NY" }}
+                                </p>
+                            </div>
+                            <button onclick="openEditModal('location')" class="text-gray-300 hover:text-gray-900">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Website -->
+                    <div class="bg-gray-50 rounded-xl p-4 border border-gray-100 hover:border-gray-300 transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-gray-900 rounded-xl flex items-center justify-center text-white">
+                                <i class="fas fa-globe"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-xs text-gray-500">Website</p>
+                                <p class="text-gray-800 font-medium truncate" id="websiteDisplay">
+                                    {{ request.user.profile.website|default:"www.myportfolio.com" }}
+                                </p>
+                            </div>
+                            <button onclick="openEditModal('website')" class="text-gray-300 hover:text-gray-900">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instagram-style Highlights -->
+                <div class="mb-8">
+                    <h3 class="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                        <i class="fas fa-circle text-xs text-gray-400"></i>
+                        Highlights
+                    </h3>
+                    <div class="flex gap-6 overflow-x-auto pb-4">
+                        <!-- Highlight 1 -->
+                        <div class="flex flex-col items-center gap-1">
+                            <div class="w-16 h-16 rounded-full border-2 border-gray-300 p-1">
+                                <img
+                                    src="https://images.pexels.com/photos/457882/pexels-photo-457882.jpeg?auto=compress&cs=tinysrgb&w=100&h=100&fit=crop"
+                                    alt="New"
+                                    class="w-full h-full rounded-full object-cover" />
+                            </div>
+                            <span class="text-xs text-gray-600">New</span>
+                        </div>
+
+                        <!-- Highlight 2 -->
+                        <div class="flex flex-col items-center gap-1">
+                            <div class="w-16 h-16 rounded-full border-2 border-gray-300 p-1">
+                                <img
+                                    src="https://images.pexels.com/photos/210186/pexels-photo-210186.jpeg?auto=compress&cs=tinysrgb&w=100&h=100&fit=crop"
+                                    alt="Travel"
+                                    class="w-full h-full rounded-full object-cover" />
+                            </div>
+                            <span class="text-xs text-gray-600">Travel</span>
+                        </div>
+
+                        <!-- Highlight 3 -->
+                        <div class="flex flex-col items-center gap-1">
+                            <div class="w-16 h-16 rounded-full border-2 border-gray-300 p-1">
+                                <img
+                                    src="https://images.pexels.com/photos/90946/pexels-photo-90946.jpeg?auto=compress&cs=tinysrgb&w=100&h=100&fit=crop"
+                                    alt="Photos"
+                                    class="w-full h-full rounded-full object-cover" />
+                            </div>
+                            <span class="text-xs text-gray-600">Photos</span>
+                        </div>
+
+                        <!-- Highlight 4 -->
+                        <div class="flex flex-col items-center gap-1">
+                            <div class="w-16 h-16 rounded-full border-2 border-gray-300 p-1">
+                                <img
+                                    src="https://images.pexels.com/photos/699122/pexels-photo-699122.jpeg?auto=compress&cs=tinysrgb&w=100&h=100&fit=crop"
+                                    alt="Food"
+                                    class="w-full h-full rounded-full object-cover" />
+                            </div>
+                            <span class="text-xs text-gray-600">Food</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Posts Grid - Now with actual images -->
+                <div class="mb-8">
+                    <h3 class="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                        <i class="fas fa-th text-gray-600"></i>
+                        Posts
+                    </h3>
+                    <div class="grid grid-cols-3 gap-1 md:gap-4">
+                        <!-- Post 1 -->
+                        <div
+                            class="aspect-square bg-gray-100 rounded-lg hover:opacity-80 transition cursor-pointer relative group">
+                            <img
+                                src="https://images.pexels.com/photos/1624438/pexels-photo-1624438.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&fit=crop"
+                                alt="Post 1"
+                                class="w-full h-full object-cover rounded-lg" />
+                            <div
+                                class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all rounded-lg flex items-center justify-center gap-4 text-white opacity-0 group-hover:opacity-100">
+                                <span><i class="far fa-heart mr-1"></i> 42</span>
+                                <span><i class="far fa-comment mr-1"></i> 8</span>
+                            </div>
+                        </div>
+
+                        <!-- Post 2 -->
+                        <div
+                            class="aspect-square bg-gray-100 rounded-lg hover:opacity-80 transition cursor-pointer relative group">
+                            <img
+                                src="https://images.pexels.com/photos/167699/pexels-photo-167699.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&fit=crop"
+                                alt="Post 2"
+                                class="w-full h-full object-cover rounded-lg" />
+                            <div
+                                class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all rounded-lg flex items-center justify-center gap-4 text-white opacity-0 group-hover:opacity-100">
+                                <span><i class="far fa-heart mr-1"></i> 27</span>
+                                <span><i class="far fa-comment mr-1"></i> 5</span>
+                            </div>
+                        </div>
+
+                        <!-- Post 3 -->
+                        <div
+                            class="aspect-square bg-gray-100 rounded-lg hover:opacity-80 transition cursor-pointer relative group">
+                            <img
+                                src="https://i.pinimg.com/avif/1200x/60/ff/4d/60ff4d0b09c5443110ac1a705e4ea56f.avf"
+                                alt="Post 3"
+                                class="w-full h-full object-cover rounded-lg" />
+                            <div
+                                class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all rounded-lg flex items-center justify-center gap-4 text-white opacity-0 group-hover:opacity-100">
+                                <span><i class="far fa-heart mr-1"></i> 89</span>
+                                <span><i class="far fa-comment mr-1"></i> 12</span>
+                            </div>
+                        </div>
+
+                        <!-- Post 4 -->
+                        <div
+                            class="aspect-square bg-gray-100 rounded-lg hover:opacity-80 transition cursor-pointer relative group">
+                            <img
+                                src="https://images.pexels.com/photos/361104/pexels-photo-361104.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&fit=crop"
+                                alt="Post 4"
+                                class="w-full h-full object-cover rounded-lg" />
+                            <div
+                                class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all rounded-lg flex items-center justify-center gap-4 text-white opacity-0 group-hover:opacity-100">
+                                <span><i class="far fa-heart mr-1"></i> 34</span>
+                                <span><i class="far fa-comment mr-1"></i> 6</span>
+                            </div>
+                        </div>
+
+                        <!-- Post 5 -->
+                        <div
+                            class="aspect-square bg-gray-100 rounded-lg hover:opacity-80 transition cursor-pointer relative group">
+                            <img
+                                src="https://i.pinimg.com/avif/736x/52/69/da/5269daf0fce2cd5d7bebfa5f84c425e3.avf"
+                                alt="Post 5"
+                                class="w-full h-full object-cover rounded-lg" />
+                            <div
+                                class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all rounded-lg flex items-center justify-center gap-4 text-white opacity-0 group-hover:opacity-100">
+                                <span><i class="far fa-heart mr-1"></i> 51</span>
+                                <span><i class="far fa-comment mr-1"></i> 9</span>
+                            </div>
+                        </div>
+
+                        <!-- Post 6 -->
+                        <div
+                            class="aspect-square bg-gray-100 rounded-lg hover:opacity-80 transition cursor-pointer relative group">
+                            <img
+                                src="https://i.pinimg.com/736x/37/c2/3e/37c23e10ab7b3e9b76cbc423fd7ed54b.jpg?auto=compress&cs=tinysrgb&w=400&h=400&fit=crop"
+                                alt="Post 6"
+                                class="w-full h-full object-cover rounded-lg" />
+                            <div
+                                class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all rounded-lg flex items-center justify-center gap-4 text-white opacity-0 group-hover:opacity-100">
+                                <span><i class="far fa-heart mr-1"></i> 73</span>
+                                <span><i class="far fa-comment mr-1"></i> 15</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex gap-3">
+                    <button
+                        onclick="openEditModal('full')"
+                        class="flex-1 px-6 py-3 bg-gray-900 text-white font-semibold rounded-xl hover:bg-black transform hover:scale-[1.02] transition-all duration-300 shadow-lg">
+                        <i class="fas fa-user-edit mr-2"></i>
+                        Edit Profile
+                    </button>
+                    <button
+                        class="flex-1 px-6 py-3 border-2 border-gray-200 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transform hover:scale-[1.02] transition-all duration-300">
+                        <i class="fas fa-chart-line mr-2"></i>
+                        Insights
+                    </button>
+                </div>
+
+                <!-- Logout Section -->
+                <div class="mt-6 pt-6 border-t border-gray-100 flex justify-between items-center text-sm">
+                    <div class="flex items-center gap-4 text-gray-500">
+                        <span
+                            ><i class="far fa-calendar-alt mr-1"></i> Joined {{ request.user.date_joined|date:"F
+                            Y"|default:"January 2024" }}</span
+                        >
+                        <span><i class="far fa-clock mr-1"></i> Last active: today</span>
+                    </div>
+                    <button
+                        onclick="confirmLogout()"
+                        class="text-red-500 hover:text-red-700 transition-colors flex items-center gap-2 font-medium">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Sign Out
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Modal -->
+        <div
+            id="editModal"
+            class="fixed inset-0 bg-black bg-opacity-60 hidden items-center justify-center p-4 z-50"
+            style="display: none">
+            <div class="bg-white rounded-2xl max-w-md w-full p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gray-900" id="modalTitle">Edit Profile</h3>
+                    <button onclick="closeModal()" class="text-gray-400 hover:text-gray-900 transition-colors">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <form id="editForm" onsubmit="saveChanges(event)" class="space-y-4">
+                    <input type="hidden" id="editField" name="editField" />
+                    <div id="modalInputContainer">
+                        <!-- Dynamic input will be inserted here -->
+                    </div>
+                    <div class="flex gap-3 pt-4">
+                        <button
+                            type="submit"
+                            class="flex-1 px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-black transition-all duration-300">
+                            Save Changes
+                        </button>
+                        <button
+                            type="button"
+                            onclick="closeModal()"
+                            class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-all duration-300">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Photo Upload Modal -->
+        <div
+            id="photoModal"
+            class="fixed inset-0 bg-black bg-opacity-60 hidden items-center justify-center p-4 z-50"
+            style="display: none">
+            <div class="bg-white rounded-2xl max-w-md w-full p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gray-900">Update Profile Photo</h3>
+                    <button onclick="closePhotoModal()" class="text-gray-400 hover:text-gray-900">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div class="space-y-4">
+                    <div
+                        class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-gray-900 transition-colors cursor-pointer"
+                        onclick="document.getElementById('photoInput').click()">
+                        <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-2"></i>
+                        <p class="text-gray-600">Click to upload a photo</p>
+                        <p class="text-xs text-gray-400 mt-1">PNG, JPG up to 10MB</p>
+                        <input type="file" id="photoInput" class="hidden" accept="image/*" onchange="uploadPhoto(this)" />
+                    </div>
+                    <button
+                        onclick="removePhoto()"
+                        class="w-full px-4 py-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                        Remove Current Photo
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logout Confirmation Modal -->
+        <div
+            id="logoutModal"
+            class="fixed inset-0 bg-black bg-opacity-60 hidden items-center justify-center p-4 z-50"
+            style="display: none">
+            <div class="bg-white rounded-2xl max-w-sm w-full p-6">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-sign-out-alt text-2xl text-red-500"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Sign Out?</h3>
+                    <p class="text-gray-500">Are you sure you want to sign out?</p>
+                </div>
+                <div class="flex gap-3">
+                    <a
+                        href="{% url 'logout' %}"
+                        class="flex-1 px-4 py-3 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-all duration-300 text-center font-medium">
+                        Yes, Sign Out
+                    </a>
+                    <button
+                        onclick="closeLogoutModal()"
+                        class="flex-1 px-4 py-3 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-all duration-300 font-medium">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // Edit functionality
+            function openEditModal(field) {
+                const modal = document.getElementById('editModal');
+                const modalTitle = document.getElementById('modalTitle');
+                const container = document.getElementById('modalInputContainer');
+                const editField = document.getElementById('editField');
+
+                editField.value = field;
+
+                if (field === 'full') {
+                    modalTitle.textContent = 'Edit Profile';
+                    container.innerHTML = `
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                            <input type="text" id="fullNameInput" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent" value="{{ request.user.get_full_name }}">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Bio</label>
+                            <textarea id="bioInput" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent">{{ request.user.profile.bio }}</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+                            <input type="tel" id="phoneInput" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent" value="{{ request.user.profile.phone }}">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+                            <input type="text" id="locationInput" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent" value="{{ request.user.profile.location }}">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Website</label>
+                            <input type="url" id="websiteInput" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent" value="{{ request.user.profile.website }}">
+                        </div>
+                    </div>
+                `;
+                } else {
+                    const labels = {
+                        bio: 'Edit Bio',
+                        email: 'Edit Email',
+                        phone: 'Edit Phone Number',
+                        location: 'Edit Location',
+                        website: 'Edit Website',
+                    };
+                    modalTitle.textContent = labels[field];
+
+                    const currentValues = {
+                        bio: document.getElementById('bioDisplay')?.textContent.trim() || '',
+                        email: document.getElementById('emailDisplay')?.textContent.trim() || '',
+                        phone: document.getElementById('phoneDisplay')?.textContent.trim() || '',
+                        location: document.getElementById('locationDisplay')?.textContent.trim() || '',
+                        website: document.getElementById('websiteDisplay')?.textContent.trim() || '',
+                    };
+
+                    const inputTypes = {
+                        email: 'email',
+                        phone: 'tel',
+                        website: 'url',
+                    };
+
+                    const type = inputTypes[field] || 'text';
+
+                    container.innerHTML = `
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">${labels[field]}</label>
+                        <input type="${type}" id="singleInput" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent" value="${currentValues[field]}">
+                    </div>
+                `;
+                }
+
+                modal.classList.add('flex');
+                modal.style.display = 'flex';
+            }
+
+            function saveChanges(event) {
+                event.preventDefault();
+                const field = document.getElementById('editField').value;
+
+                if (field === 'full') {
+                    const newBio = document.getElementById('bioInput')?.value;
+                    const newPhone = document.getElementById('phoneInput')?.value;
+                    const newLocation = document.getElementById('locationInput')?.value;
+                    const newWebsite = document.getElementById('websiteInput')?.value;
+
+                    if (newBio) document.getElementById('bioDisplay').textContent = newBio;
+                    if (newPhone) document.getElementById('phoneDisplay').textContent = newPhone;
+                    if (newLocation) document.getElementById('locationDisplay').textContent = newLocation;
+                    if (newWebsite) document.getElementById('websiteDisplay').textContent = newWebsite;
+                } else {
+                    const newValue = document.getElementById('singleInput')?.value;
+                    if (newValue) {
+                        const displayMap = {
+                            bio: 'bioDisplay',
+                            email: 'emailDisplay',
+                            phone: 'phoneDisplay',
+                            location: 'locationDisplay',
+                            website: 'websiteDisplay',
+                        };
+
+                        const displayId = displayMap[field];
+                        if (displayId) {
+                            document.getElementById(displayId).textContent = newValue;
+                        }
+                    }
+                }
+
+                alert('Changes saved successfully!');
+                closeModal();
+            }
+
+            function closeModal() {
+                const modal = document.getElementById('editModal');
+                modal.classList.remove('flex');
+                modal.style.display = 'none';
+            }
+
+            // Photo upload functionality
+            function openPhotoModal() {
+                const modal = document.getElementById('photoModal');
+                modal.classList.add('flex');
+                modal.style.display = 'flex';
+            }
+
+            function closePhotoModal() {
+                const modal = document.getElementById('photoModal');
+                modal.classList.remove('flex');
+                modal.style.display = 'none';
+            }
+
+            function uploadPhoto(input) {
+                if (input.files && input.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        const profileImg = document.getElementById('profileImage');
+                        profileImg.src = e.target.result;
+                        alert('Profile photo updated successfully!');
+                        closePhotoModal();
+                    };
+                    reader.readAsDataURL(input.files[0]);
+                }
+            }
+
+            function removePhoto() {
+                if (confirm('Remove profile photo?')) {
+                    const profileImg = document.getElementById('profileImage');
+                    profileImg.src =
+                        'https://ui-avatars.com/api/?name={{ request.user.username }}&size=120&background=000000&color=fff&bold=true';
+                    closePhotoModal();
+                }
+            }
+
+            // Logout confirmation
+            function confirmLogout() {
+                const modal = document.getElementById('logoutModal');
+                modal.classList.add('flex');
+                modal.style.display = 'flex';
+            }
+
+            function closeLogoutModal() {
+                const modal = document.getElementById('logoutModal');
+                modal.classList.remove('flex');
+                modal.style.display = 'none';
+            }
+
+            // Close modals when clicking outside
+            window.onclick = function (event) {
+                const editModal = document.getElementById('editModal');
+                const photoModal = document.getElementById('photoModal');
+                const logoutModal = document.getElementById('logoutModal');
+
+                if (event.target === editModal) closeModal();
+                if (event.target === photoModal) closePhotoModal();
+                if (event.target === logoutModal) closeLogoutModal();
+            };
+        </script>
+    </body>
+</html>
