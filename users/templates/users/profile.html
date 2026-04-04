@@ -29,14 +29,13 @@
     </head>
     <body class="bg-gray-100 min-h-screen flex items-center justify-center p-4 font-sans antialiased">
         <!-- Main Profile Container -->
-        <div class="max-w-4xl w-full bg-white rounded-3xl shadow-2xl fade-in">
-            <!-- Profile Header with Cover -->
+        <div class="max-w-4xl w-full bg-stone-300 rounded-3xl shadow-2xl fade-in">
             <div class="relative">
                 <!-- Cover Photo - You can replace with your own image -->
                 <div
                     class="h-48 bg-cover bg-center rounded-t-3xl"
                     style="
-                        background-image: url('https://images.pexels.com/photos/19670/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');
+                        background-image: url('https://i.pinimg.com/avif/736x/26/e5/94/26e594182c081753b733827ce8dad066.avf');
                     "></div>
 
                 <!-- Profile Picture Section -->
@@ -59,7 +58,7 @@
                     <!-- Username and basic info -->
                     <div class="mb-2">
                         <h1 class="text-3xl font-bold text-black drop-shadow-lg">{{ request.user.username }}</h1>
-                        <p class="text-gray-400 flex items-center gap-2">
+                        <p class="text-gray-600 flex items-center gap-2">
                             <span class="w-2 h-2 bg-green-500 rounded-full"></span>
                             Active now
                         </p>
@@ -73,15 +72,15 @@
                 <div class="flex justify-end gap-8 mb-8">
                     <div class="text-center">
                         <span class="text-2xl font-bold text-gray-900">{{ posts_count|default:"248" }}</span>
-                        <p class="text-sm text-gray-500">posts</p>
+                        <p class="text-sm text-gray-600">posts</p>
                     </div>
                     <div class="text-center">
-                        <span class="text-2xl font-bold text-gray-900">{{ followers_count|default:"1.2k" }}</span>
-                        <p class="text-sm text-gray-500">followers</p>
+                        <span class="text-2xl font-bold text-gray-900">{{ followers_count|default:"9.3M" }}</span>
+                        <p class="text-sm text-gray-600">followers</p>
                     </div>
                     <div class="text-center">
-                        <span class="text-2xl font-bold text-gray-900">{{ following_count|default:"568" }}</span>
-                        <p class="text-sm text-gray-500">following</p>
+                        <span class="text-2xl font-bold text-gray-900">{{ following_count|default:"58" }}</span>
+                        <p class="text-sm text-gray-600">following</p>
                     </div>
                 </div>
 
@@ -241,7 +240,7 @@
                         <div
                             class="aspect-square bg-gray-100 rounded-lg hover:opacity-80 transition cursor-pointer relative group">
                             <img
-                                src="https://images.pexels.com/photos/1624438/pexels-photo-1624438.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&fit=crop"
+                                src="https://i.pinimg.com/avif/736x/9a/2d/a2/9a2da20153cf760054ab2ad4f93ace9a.avf"
                                 alt="Post 1"
                                 class="w-full h-full object-cover rounded-lg" />
                             <div
@@ -255,7 +254,7 @@
                         <div
                             class="aspect-square bg-gray-100 rounded-lg hover:opacity-80 transition cursor-pointer relative group">
                             <img
-                                src="https://images.pexels.com/photos/167699/pexels-photo-167699.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&fit=crop"
+                                src="https://i.pinimg.com/736x/57/a9/e5/57a9e546f56011359eca3e10cbb26431.jpg"
                                 alt="Post 2"
                                 class="w-full h-full object-cover rounded-lg" />
                             <div
@@ -269,7 +268,7 @@
                         <div
                             class="aspect-square bg-gray-100 rounded-lg hover:opacity-80 transition cursor-pointer relative group">
                             <img
-                                src="https://i.pinimg.com/avif/1200x/60/ff/4d/60ff4d0b09c5443110ac1a705e4ea56f.avf"
+                                src="https://i.pinimg.com/736x/6c/e3/4c/6ce34c83f306097dfbd843462e43da1c.jpg"
                                 alt="Post 3"
                                 class="w-full h-full object-cover rounded-lg" />
                             <div
@@ -283,7 +282,7 @@
                         <div
                             class="aspect-square bg-gray-100 rounded-lg hover:opacity-80 transition cursor-pointer relative group">
                             <img
-                                src="https://images.pexels.com/photos/361104/pexels-photo-361104.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&fit=crop"
+                                src="https://i.pinimg.com/736x/c1/93/1c/c1931c4c54477410268aebf2ed4da5ca.jpg"
                                 alt="Post 4"
                                 class="w-full h-full object-cover rounded-lg" />
                             <div
@@ -340,11 +339,8 @@
 
                 <!-- Logout Section -->
                 <div class="mt-6 pt-6 border-t border-gray-100 flex justify-between items-center text-sm">
-                    <div class="flex items-center gap-4 text-gray-500">
-                        <span
-                            ><i class="far fa-calendar-alt mr-1"></i> Joined {{ request.user.date_joined|date:"F
-                            Y"|default:"January 2024" }}</span
-                        >
+                    <div class="flex items-center gap-4 text-gray-600">
+                        <span><i class="far fa-calendar-alt mr-1"></i> Joined on 2004</span>
                         <span><i class="far fa-clock mr-1"></i> Last active: today</span>
                     </div>
                     <button

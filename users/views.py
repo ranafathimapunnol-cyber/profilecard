@@ -3,10 +3,7 @@ from .models import Profile
 
 
 def profile_view(request):
-    profile, created = Profile.objects.get_or_create(
-        user=request.user
-    )
-
-    return render(request, 'users/profile.html', {
-        'profile': profile
-    })
+    profile = None
+    if request.user.is_authenticated:
+        profile = Profile.objects.get(user=request.user)
+    return render(request, "users/profile.html", {"profile": profile})

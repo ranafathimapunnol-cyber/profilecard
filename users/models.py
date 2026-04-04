@@ -1,7 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import User
-from django.db.models.signals import post_save  # runs after a model is saved
-from django.dispatch import receiver  # listener
+from django.db.models.signals import post_save
+# listener dispatch means it listens for signals and executes the function when the signal is received
+from django.dispatch import receiver
 
 
 class Profile(models.Model):
